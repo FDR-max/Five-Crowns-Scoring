@@ -1,6 +1,6 @@
 # Five Crowns Scoreboard
 
-A small static scoreboard for Five Crowns. It supports 2–7 players, all 11 rounds, automatic totals, and a public list of the 100 most recently saved games.
+A small static scoreboard for Five Crowns. It supports 2–7 players, all 11 rounds, automatic totals, a dealer rotation in roster order, and a public list of the 100 most recently saved games.
 
 ## Enable shared saved games
 

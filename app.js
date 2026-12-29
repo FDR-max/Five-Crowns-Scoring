@@ -61,6 +61,16 @@ function render() {
       `).join("")}
       <th scope="col" class="total-cell">Total</th>
     </tr>`;
+  head.innerHTML += `
+    <tr class="dealer-row">
+      <th scope="row" class="dealer-label">Dealer</th>
+      ${rounds.map((round) => {
+        const playerIndex = (round - 1) % players.length;
+        const name = players[playerIndex].name.trim() || `Player ${playerIndex + 1}`;
+        return `<td aria-label="Round ${round} dealer: ${escapeHtml(name)}">${escapeHtml(name)}</td>`;
+      }).join("")}
+      <th aria-hidden="true"></th>
+    </tr>`;
 
   const completePlayers = players.filter((player) => player.scores.some((score) => score !== ""));
   const lowestTotal = completePlayers.length ? Math.min(...completePlayers.map(playerTotal)) : null;
