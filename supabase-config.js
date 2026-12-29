@@ -1,4 +1,4 @@
 window.FIVE_CROWNS_SUPABASE = {
-  url: "https://fdr-max.github.io/Five-Crowns-Scoring/saved.html",
+  url: "https://Five-Crowns-Scoring.supabase.co",
   publishableKey: "sb_publishable_PKPdCUS0OxgZCk7BEW205g_RyTy0pzy",
 };
