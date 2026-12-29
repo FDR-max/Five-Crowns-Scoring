@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f3ec">
+    <title>Saved Games · Five Crowns Scoreboard</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Five Crowns Scoreboard home">
+        <span class="brand-mark" aria-hidden="true">5</span>
+        <span>Five Crowns <span class="brand-light">Scoreboard</span></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a class="nav-link" href="index.html">New game</a>
+        <a class="nav-link active" href="saved.html" aria-current="page">Saved games</a>
+      </nav>
+    </header>
+
+    <main class="page-shell saved-page">
+      <section class="intro">
+        <p class="eyebrow">The hall of crowns</p>
+        <h1>Saved <span>games.</span></h1>
+        <p class="intro-copy">Every saved scoreboard, newest first. Share this page so friends can follow along from anywhere.</p>
+      </section>
+
+      <div id="saved-notice" class="notice notice-warning" role="status" hidden>
+        Shared saving is not set up yet. Add your Supabase project URL and publishable key to <code>supabase-config.js</code>.
+      </div>
+      <div id="saved-error" class="notice notice-error" role="alert" hidden></div>
+      <div id="saved-list" class="saved-list" aria-live="polite"></div>
+
+      <div class="saved-footer">
+        <a class="button button-primary" href="index.html">＋ Start a new game</a>
+      </div>
+    </main>
+
+    <script src="supabase-config.js"></script>
+    <script type="module" src="saved.js"></script>
+  </body>
+</html>

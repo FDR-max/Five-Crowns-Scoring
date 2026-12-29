@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f3ec">
+    <title>Five Crowns Scoreboard</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Five Crowns Scoreboard home">
+        <span class="brand-mark" aria-hidden="true">5</span>
+        <span>Five Crowns <span class="brand-light">Scoreboard</span></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a class="nav-link active" href="index.html" aria-current="page">New game</a>
+        <a class="nav-link" href="saved.html">Saved games</a>
+      </nav>
+    </header>
+
+    <main class="page-shell">
+      <section class="intro">
+        <p class="eyebrow">The five-suit card game</p>
+        <h1>Keep score.<br><span>Keep the crown.</span></h1>
+        <p class="intro-copy">Eleven rounds, one running total. The player with the fewest points takes the crown.</p>
+      </section>
+
+      <section class="score-card" aria-labelledby="game-title">
+        <div class="card-heading">
+          <div>
+            <p class="eyebrow">New scoreboard</p>
+            <h2 id="game-title">Tonight's game</h2>
+          </div>
+          <span class="round-count">11 rounds</span>
+        </div>
+
+        <div id="setup-notice" class="notice notice-warning" role="status" hidden>
+          Shared saving is not set up yet. Add your Supabase project URL and publishable key to <code>supabase-config.js</code>.
+        </div>
+        <div id="form-error" class="notice notice-error" role="alert" hidden></div>
+
+        <div class="table-wrap">
+          <table class="score-table">
+            <thead id="score-head"></thead>
+            <tbody id="score-body"></tbody>
+            <tfoot id="score-foot"></tfoot>
+          </table>
+        </div>
+
+        <div class="score-actions">
+          <button id="add-player" class="button button-secondary" type="button">＋ Add player</button>
+          <span id="score-hint" class="score-hint">Add a score for each round as you play.</span>
+          <button id="save-game" class="button button-primary" type="button">Save game <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <p class="page-note">Saved games are shared with anyone who has the saved-games link.</p>
+    </main>
+
+    <script src="supabase-config.js"></script>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
