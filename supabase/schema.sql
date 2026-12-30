@@ -24,3 +24,11 @@ create policy "Anyone can save a game board"
     jsonb_typeof(players) = 'array'
     and jsonb_array_length(players) between 2 and 7
   );
+
+-- WARNING: public update access lets anyone edit saved games.
+grant update on public.game_boards to anon, authenticated;
+drop policy if exists "Anyone can update saved game boards" on public.game_boards;
+create policy "Anyone can update saved game boards"
+  on public.game_boards for update to anon, authenticated
+  using (true)
+  with check (jsonb_typeof(players) = 'array' and jsonb_array_length(players) between 2 and 7);
