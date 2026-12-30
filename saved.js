@@ -42,6 +42,9 @@ function isValidBoard(board) {
     );
 }
 
+function isUnfinished(board) {
+  return board.players.some(p => p.scores.some(s => s === null));
+}
 function renderBoard(board) {
   const players = board.players;
   const totals = players.map(totalFor);
@@ -79,6 +82,7 @@ function renderBoard(board) {
           </section>
         `).join("")}
       </div>
+      <div class="saved-footer saved-card-action"><a class="button button-primary" href="index.html?game=${encodeURIComponent(board.id)}">Continue game →</a></div>
     </article>`;
 }
 
@@ -102,9 +106,10 @@ async function loadBoards() {
     errorNotice.textContent = "Some saved boards contain invalid data and were skipped.";
     errorNotice.hidden = false;
   }
-  if (!validBoards.length) {
-    list.innerHTML = '<div class="empty-state"><strong>No saved games yet.</strong>Save your first scoreboard and it will show up here.</div>';
+  const unfinishedBoards = validBoards.filter(isUnfinished);
+  if (!unfinishedBoards.length) {
+    list.innerHTML = '<div class="empty-state"><strong>No unfinished games yet.</strong>Save your first scoreboard and it will show up here.</div>';
     return;
   }
-  list.innerHTML = validBoards.map(renderBoard).join("");
+  list.innerHTML = unfinishedBoards.map(renderBoard).join("");
 }
