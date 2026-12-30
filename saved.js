@@ -42,9 +42,7 @@ function isValidBoard(board) {
     );
 }
 
-function isUnfinished(board) {
-  return board.players.some(p => p.scores.some(s => s === null));
-}
+function isUnfinished(board) {return board.players.some(p => p.scores.some(s => s === null));}
 function renderBoard(board) {
   const players = board.players;
   const totals = players.map(totalFor);
