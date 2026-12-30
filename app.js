@@ -1,7 +1,7 @@
 import { supabaseRequest } from "./supabase-client.js";
 
 const rounds = Array.from({ length: 11 }, (_, index) => index + 1);
-const maxPlayers = 7;
+const maxPlayers = 10;
 const editId = new URLSearchParams(location.search).get("game");
 const validEditId = editId !== null && /^[1-9]\d*$/.test(editId);
 const config = window.FIVE_CROWNS_SUPABASE;
@@ -175,8 +175,7 @@ saveButton.addEventListener("click", async () => {
   }
 
   if (!validEditId && players.every(p => p.scores.every(s => s !== ""))) {
-    showError("Only unfinished games can be saved.");
-    return;
+    showError("Only unfinished games can be saved."); return;
   }
   saveButton.disabled = true;
   saveButton.innerHTML = "Saving…";
@@ -208,16 +207,13 @@ async function loadExistingGame() {
     const data = await supabaseRequest(`game_boards?id=eq.${editId}&select=id,players`);
     if (!Array.isArray(data) || data.length !== 1) throw Error("Game not found");
     const saved = data[0].players;
-    if (!Array.isArray(saved) || saved.length < 2 || saved.length > 7 || !saved.every(p =>
+    if (!Array.isArray(saved) || saved.length < 2 || saved.length > 10 || !saved.every(p =>
       typeof p.name === "string" && p.name.length <= 24 && Array.isArray(p.scores) && p.scores.length === 11 &&
       p.scores.every(s => s === null || (Number.isInteger(s) && s >= 0 && s <= 999)))) throw Error("Invalid game data");
-    players = saved.map(p => ({ name: p.name, scores: p.scores.map(s => s === null ? "" : String(s)) }));
+    players = saved.map(p => ({name:p.name,scores:p.scores.map(s => s === null ? "" : String(s))}));
     document.querySelector("#game-title").textContent = "Continue game";
-    render();
-    saveButton.disabled = false;
+    render(); saveButton.disabled = false;
   } catch (error) { showError(`Could not load saved game: ${error.message}`); }
 }
-if (editId !== null && !validEditId) {
-  saveButton.disabled = true;
-  showError("Invalid game link");
-} else loadExistingGame();
+if (editId !== null && !validEditId) {saveButton.disabled = true;showError("Invalid game link");}
+else loadExistingGame();
