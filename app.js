@@ -53,16 +53,12 @@ function updateTotals() {
 
 function render() {
   head.innerHTML = `
-    <tr>
-      <th scope="col">Players</th>
-      ${rounds.map((round) => `
-        <th scope="col">
-          <span class="round-number">${round}</span>
-          <span class="round-cards">${round + 2} cards</span>
-        </th>
-      `).join("")}
-      <th scope="col" class="total-cell">Total</th>
-    </tr>`;
+    <tr class="round-row"><th scope="row" class="header-label">Round</th>
+      ${rounds.map(round => `<th scope="col"><span class="round-number">${round}</span></th>`).join("")}
+      <th scope="col" class="total-cell">Total</th></tr>
+    <tr class="cards-row"><th scope="row" class="header-label">Cards</th>
+      ${rounds.map(round => `<td><span class="round-cards">${round + 2}</span></td>`).join("")}
+      <td class="total-cell" aria-hidden="true"></td></tr>`;
   head.innerHTML += `
     <tr class="dealer-row">
       <th scope="row" class="dealer-label">Dealer</th>
