@@ -3,7 +3,7 @@ create table if not exists public.game_boards (
   created_at timestamptz not null default now(),
   players jsonb not null check (
     jsonb_typeof(players) = 'array'
-    and jsonb_array_length(players) between 2 and 7
+    and jsonb_array_length(players) between 2 and 10
   )
 );
 
@@ -22,13 +22,14 @@ create policy "Anyone can save a game board"
   to anon, authenticated
   with check (
     jsonb_typeof(players) = 'array'
-    and jsonb_array_length(players) between 2 and 7
+    and jsonb_array_length(players) between 2 and 10
   );
 
--- WARNING: public update access lets anyone edit saved games.
+-- Migration for an existing database: run in Supabase SQL Editor.
+alter table public.game_boards drop constraint if exists game_boards_players_check;
+alter table public.game_boards add constraint game_boards_players_check check (jsonb_typeof(players) = 'array' and jsonb_array_length(players) between 2 and 10);
+drop policy if exists "Anyone can save a game board" on public.game_boards;
+create policy "Anyone can save a game board" on public.game_boards for insert to anon, authenticated with check (jsonb_typeof(players) = 'array' and jsonb_array_length(players) between 2 and 10);
 grant update on public.game_boards to anon, authenticated;
 drop policy if exists "Anyone can update saved game boards" on public.game_boards;
-create policy "Anyone can update saved game boards"
-  on public.game_boards for update to anon, authenticated
-  using (true)
-  with check (jsonb_typeof(players) = 'array' and jsonb_array_length(players) between 2 and 7);
+create policy "Anyone can update saved game boards" on public.game_boards for update to anon, authenticated using (true) with check (jsonb_typeof(players) = 'array' and jsonb_array_length(players) between 2 and 10);
