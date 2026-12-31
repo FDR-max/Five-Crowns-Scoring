@@ -17,7 +17,6 @@
       <nav aria-label="Main navigation">
         <a class="nav-link active" href="index.html" aria-current="page">New game</a>
         <a class="nav-link" href="saved.html">Saved games</a>
-        <a class="nav-link" href="stats.html">Game stats</a>
       </nav>
     </header>
 
@@ -57,11 +56,18 @@
         </div>
       </section>
 
+      <section class="chart-card" aria-labelledby="chart-title">
+        <div class="chart-heading"><div><p class="eyebrow">Live game progress</p><h2 id="chart-title">Cumulative scores</h2></div><span class="chart-note">Lower is better</span></div>
+        <div id="cumulative-chart" class="chart-content"></div>
+        <div id="chart-legend" class="chart-legend" aria-label="Player line styles"></div>
+        <p class="chart-footnote">Colours, line patterns and markers identify each player. Blank rounds leave gaps in the lines.</p>
+      </section>
       <p class="page-note">Saved games are shared with anyone who has the saved-games link.</p>
     </main>
 
     <script src="supabase-config.js?v=2"></script>
     <script type="module" src="app.js"></script>
     <script src="arrow-navigation.js"></script>
+    <script src="score-chart.js" defer></script>
   </body>
 </html>
