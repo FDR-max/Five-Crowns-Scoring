@@ -654,3 +654,24 @@ h1 span {
 .chart-legend-item svg{width:48px;height:20px;flex-shrink:0}
 .chart-footnote{margin:0;padding:0 26px 22px;line-height:1.5}
 @media(max-width:640px){.chart-heading{padding:18px 16px 10px}.chart-content{padding:8px 10px 0}.chart-legend{padding:8px 16px 12px}.chart-footnote{padding:0 16px 18px}}
+
+/* Five decorative King cards fanned behind the scoreboard corner */
+.score-card{position:relative;overflow:visible;isolation:isolate}
+.score-card>.card-heading,.score-card>.table-wrap,.score-card>.score-actions,.score-card>.notice{position:relative;z-index:1}
+.king-fan{position:absolute;top:-63px;right:98px;width:200px;height:85px;z-index:0;pointer-events:none}
+.king-card{position:absolute;left:75px;top:9px;width:51px;height:85px;padding:8px 7px;border:1px solid #d6cbb7;border-radius:7px;background:#fffefa;box-shadow:0 3px 9px rgb(38 44 39 / 18%);display:flex;flex-direction:column;align-items:flex-start;line-height:1;font-family:Georgia,serif;transform-origin:50% 105%}
+.king-card b{font-size:21px}.king-card i{font-size:19px;font-style:normal;margin-top:3px}
+.king-card:nth-child(1){transform:translateX(-52px) rotate(-32deg)}
+.king-card:nth-child(2){transform:translateX(-26px) rotate(-16deg)}
+.king-card:nth-child(3){transform:rotate(0deg)}
+.king-card:nth-child(4){transform:translateX(26px) rotate(16deg)}
+.king-card:nth-child(5){transform:translateX(52px) rotate(32deg)}
+.king-card.heart,.king-card.diamond{color:#b83c36}
+.king-card.club,.king-card.spade{color:#283b35}
+.king-card.star{color:#856019}
+@media(max-width:640px){.king-fan{right:35px;top:-48px;transform:scale(.65);transform-origin:right bottom}}
+
+/* Illustrated King card fan */
+.king-fan{top:-92px;right:45px;width:310px;height:130px}
+.king-fan img{display:block;width:100%;height:auto}
+@media(max-width:640px){.king-fan{right:14px;top:-66px;width:220px;height:100px;transform:none}}
