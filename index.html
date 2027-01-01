@@ -24,11 +24,13 @@
     <main class="page-shell">
       <section class="intro intro-with-kings">
         <div class="intro-text">
-        <p class="eyebrow">The five-suit card game</p>
-        <h1>Keep score.<br><span>Keep the crown.</span></h1>
-        <p class="intro-copy">THE GAME ISN'T OVER 'TILL THE KINGS GO WILD!</p>
+          <p class="eyebrow">The five-suit card game</p>
+          <h1>Keep score.<br><span>Keep the crown.</span></h1>
+          <p class="intro-copy">THE GAME ISN'T OVER 'TILL THE KINGS GO WILD!</p>
         </div>
-        <div class="king-fan" role="img" aria-label="Five illustrated King playing cards"><img src="five-kings.png" alt="" aria-hidden="true"></div>
+        <div class="king-fan" role="img" aria-label="Five illustrated King playing cards">
+          <img src="five-kings.png" alt="" aria-hidden="true">
+        </div>
       </section>
 
       <section class="score-card" aria-labelledby="game-title">
@@ -65,3 +67,16 @@
         <div id="cumulative-chart" class="chart-content"></div>
         <div id="chart-legend" class="chart-legend" aria-label="Player line styles"></div>
         <p class="chart-footnote">Colours, line patterns and markers identify each player. Blank rounds leave gaps in the lines.</p>
+      </section>
+      <p class="page-note">Saved games are shared with anyone who has the saved-games link.</p>
+    </main>
+
+    <script src="supabase-config.js?v=2"></script>
+    <script type="module" src="app.js"></script>
+    <script src="arrow-navigation.js"></script>
+    <script src="score-chart.js" defer></script>
+    <script src="ec-easter-egg.js"></script>
+    <script src="broken-crown-easter-egg.js"></script>
+    <script src="clear-board.js"></script>
+  </body>
+</html>
