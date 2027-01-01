@@ -11,11 +11,14 @@
       const scores = [...row.querySelectorAll('.score-input')].map(input => input.value === '' || !input.validity.valid ? null : Number(input.value));
       return {row,scores,total:scores.reduce((sum,score)=>sum+(score??0),0)};
     });
-    const complete = players.length >= 2 && players.every(p => p.scores.every(score => score !== null));
-    const lowestFirst = complete ? Math.min(...players.map(p => p.scores[0])) : null;
+    // A game counts as finished when ANY player has a round 11 score (including zero).
+    // Other blank scores count as zero, matching the Game stats rules.
+    const complete = players.length >= 2 && players.some(p => p.scores[10] !== null);
+    const firstRoundKnown = players.every(p => p.scores[0] !== null);
+    const lowestFirst = complete && firstRoundKnown ? Math.min(...players.map(p => p.scores[0])) : null;
     const highestFinal = complete ? Math.max(...players.map(p => p.total)) : null;
     for (const p of players) {
-      const broken = complete && p.scores[0] === lowestFirst && p.total === highestFinal;
+      const broken = complete && firstRoundKnown && p.scores[0] === lowestFirst && p.total === highestFinal;
       const cell = p.row.querySelector('.total-cell');
       if (!cell) continue;
       cell.querySelectorAll('.broken-crown-icon').forEach(icon => icon.remove());
