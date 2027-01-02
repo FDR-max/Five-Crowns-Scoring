@@ -4,6 +4,15 @@ const rounds = Array.from({ length: 11 }, (_, index) => index + 1);
 const maxPlayers = 10;
 const editId = new URLSearchParams(location.search).get("game");
 const validEditId = editId !== null && /^[1-9]\d*$/.test(editId);
+let currentGameId = validEditId ? editId : null;
+let readyToSave = !validEditId;
+let saveTimer;
+let saving = false;
+let revision = 0;
+let savedRevision = 0;
+const saveStatus = document.createElement("span");
+saveStatus.setAttribute("role", "status");
+saveStatus.style.cssText = "font-size:12px;color:#2f604b;";
 const config = window.FIVE_CROWNS_SUPABASE;
 const supabaseReady = Boolean(config?.url && (config?.publishableKey || config?.anonKey));
 const head = document.querySelector("#score-head");
@@ -12,6 +21,7 @@ const foot = document.querySelector("#score-foot");
 const saveButton = document.querySelector("#save-game");
 const addPlayerButton = document.querySelector("#add-player");
 const errorNotice = document.querySelector("#form-error");
+saveButton.insertAdjacentElement("beforebegin", saveStatus);
 let players = [
   { name: "Player 1", scores: Array(11).fill("") },
   { name: "Player 2", scores: Array(11).fill("") },
@@ -106,6 +116,7 @@ function render() {
     button.addEventListener("click", () => {
       players.splice(Number(button.dataset.remove), 1);
       render();
+      markChanged();
     });
   });
 }
@@ -123,11 +134,13 @@ function onScoreInput(event) {
   input.setCustomValidity("");
   players[playerIndex].scores[roundIndex] = value;
   updateTotals();
+  markChanged();
 }
 
 function onNameInput(event) {
   const input = event.currentTarget;
   players[Number(input.dataset.player)].name = input.value;
+  markChanged();
   const selectionStart = input.selectionStart;
   const selectionEnd = input.selectionEnd;
   render();
@@ -145,53 +158,63 @@ addPlayerButton.addEventListener("click", () => {
   if (players.length >= maxPlayers) return;
   players.push({ name: `Player ${players.length + 1}`, scores: Array(11).fill("") });
   render();
+  markChanged();
 });
 
-saveButton.addEventListener("click", async () => {
-  errorNotice.hidden = true;
-  const names = players.map((player, index) => player.name.trim() || `Player ${index + 1}`);
-  if (new Set(names.map((name) => name.toLocaleLowerCase())).size !== names.length) {
-    showError("Give each player a different name before saving.");
-    return;
+function makeBoard() {
+  const names = players.map((p,i) => p.name.trim() || `Player ${i+1}`);
+  if (new Set(names.map(n=>n.toLowerCase())).size !== names.length) throw Error("Give each player a different name.");
+  if (!players.some(p=>p.scores.some(s=>s!==""))) throw Error("Enter at least one score.");
+  if (players.some(p=>p.scores.some(s=>s!=="" && (!Number.isInteger(Number(s)) || Number(s)<0 || Number(s)>999)))) throw Error("Scores must be whole numbers from 0 to 999.");
+  return players.map((p,i)=>({name:names[i],scores:p.scores.map(s=>s===""?null:Number(s))}));
+}
+function markChanged() {
+  if (!readyToSave) return;
+  revision++;
+  if (currentGameId || players.some(p=>p.scores[10]!=="")) {
+    clearTimeout(saveTimer);
+    saveStatus.textContent="Unsaved changes";
+    saveTimer=setTimeout(()=>{saveInBackground();},500);
   }
-  const invalidScore = body.querySelector(".score-input:invalid");
-  if (invalidScore) {
-    invalidScore.focus();
-    showError("Scores must be whole numbers from 0 to 999.");
-    return;
-  }
-  const hasScore = players.some((player) => player.scores.some((score) => score !== ""));
-  if (!hasScore) {
-    showError("Add at least one round score before saving this game.");
-    return;
-  }
-  if (players.some((player) => player.scores.some((score) => score !== "" && (!Number.isInteger(Number(score)) || Number(score) < 0 || Number(score) > 999)))) {
-    showError("Scores must be whole numbers from 0 to 999.");
-    return;
-  }
-
-  if (!validEditId && players.every(p => p.scores.every(s => s !== ""))) {
-    showError("Only unfinished games can be saved."); return;
-  }
-  saveButton.disabled = true;
-  saveButton.innerHTML = "Saving…";
-  const board = players.map((player, index) => ({
-    name: names[index],
-    scores: player.scores.map((score) => score === "" ? null : Number(score)),
-  }));
+}
+async function saveInBackground() {
+  clearTimeout(saveTimer);
+  if (saving || !readyToSave) return;
+  saving=true;
   try {
-    await supabaseRequest(validEditId ? `game_boards?id=eq.${editId}` : "game_boards", {
-      method: validEditId ? "PATCH" : "POST",
-      headers: { Prefer: "return=minimal" },
-      body: JSON.stringify({ players: board }),
-    });
-  } catch (error) {
-    saveButton.disabled = false;
-    saveButton.innerHTML = 'Save game <span aria-hidden="true">→</span>';
-    showError(`Could not save this game: ${error.message || "Check your connection and Supabase settings."}`);
-    return;
+    while (savedRevision < revision) {
+      const version=revision;
+      const board=makeBoard();
+      saveStatus.textContent="Saving…";
+      if (currentGameId) {
+        await supabaseRequest(`game_boards?id=eq.${currentGameId}`, {method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({players:board})});
+      } else {
+        const result=await supabaseRequest("game_boards?select=id", {method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({players:board})});
+        if (!Array.isArray(result) || !result[0]?.id) throw Error("Supabase did not return the new game ID.");
+        currentGameId=String(result[0].id);
+        history.replaceState(null,"",`index.html?game=${encodeURIComponent(currentGameId)}`);
+      }
+      savedRevision=version;
+    }
+    saveStatus.textContent="All changes saved";
+    errorNotice.hidden=true;
+  } catch(error) {
+    saveStatus.textContent="Save failed";
+    showError(`Could not save: ${error.message}`);
+  } finally {
+    saving=false;
+    if (savedRevision<revision && errorNotice.hidden) saveTimer=setTimeout(()=>saveInBackground(),500);
   }
-  window.location.assign("saved.html");
+}
+saveButton.addEventListener("click", async () => {
+  errorNotice.hidden=true;
+  try {
+    makeBoard();
+    if (!readyToSave) throw Error("Game is still loading.");
+    revision++;
+    await saveInBackground();
+    if (savedRevision===revision && currentGameId) window.location.assign("saved.html");
+  } catch(error) {showError(`Could not save this game: ${error.message}`);}
 });
 
 render();
@@ -209,6 +232,9 @@ async function loadExistingGame() {
     players = saved.map(p => ({name:p.name,scores:p.scores.map(s => s === null ? "" : String(s))}));
     document.querySelector("#game-title").textContent = "Continue game";
     render(); saveButton.disabled = false;
+    readyToSave=true;
+    revision=0;
+    savedRevision=0;
   } catch (error) { showError(`Could not load saved game: ${error.message}`); }
 }
 if (editId !== null && !validEditId) {saveButton.disabled = true;showError("Invalid game link");}
